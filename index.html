@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+
+<meta name="theme-color" content="#080000">
+
+<title>DEVICE CONTROL BOT</title>
+
+<style>
+
+:root {
+    --bg: #050000;
+    --red: #ff1010;
+    --dark-red: #500000;
+    --white: #ffffff;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--red);
+    font-family: 'Courier New', monospace;
+}
+
+/* ACTIVATION SCREEN */
+
+#activationScreen {
+    position: fixed;
+    inset: 0;
+    z-index: 1000000;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    text-align: center;
+    padding: 25px;
+
+    background:
+        radial-gradient(circle, #450000, #180000 55%, #000);
+}
+
+#activationScreen h1 {
+    font-size: clamp(30px, 8vw, 50px);
+    color: red;
+    text-shadow: 0 0 20px red;
+}
+
+#activationScreen p {
+    color: white;
+    line-height: 1.7;
+}
+
+#activateBtn {
+    margin-top: 25px;
+    padding: 18px 40px;
+
+    background: red;
+    color: white;
+
+    border: none;
+    border-radius: 5px;
+
+    font-size: 17px;
+    font-weight: bold;
+
+    cursor: pointer;
+
+    box-shadow: 0 0 25px red;
+}
+
+/* WARNING SCREEN */
+
+#screen {
+    position: fixed;
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    padding: 25px 18px;
+
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    text-align: center;
+    overflow-y: auto;
+
+    background:
+        radial-gradient(circle, #450000 0%, #180000 45%, #000 100%);
+
+    animation: backgroundPulse 2s infinite alternate;
+}
+
+#screen::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+
+    background: repeating-linear-gradient(
+        transparent 0px,
+        transparent 3px,
+        rgba(255,0,0,0.12) 4px
+    );
+
+    z-index: 5;
+}
+
+#screen::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+
+    background: rgba(255,0,0,0.08);
+
+    animation: screenFlash 0.7s infinite alternate;
+
+    z-index: 4;
+}
+
+.top-warning {
+    font-size: clamp(13px, 3vw, 19px);
+    font-weight: bold;
+    letter-spacing: 4px;
+    margin-bottom: 15px;
+
+    animation: flicker 0.2s infinite;
+    text-shadow: 0 0 15px red;
+
+    z-index: 6;
+}
+
+.skull {
+    font-size: clamp(75px, 20vw, 145px);
+    margin-bottom: 10px;
+
+    filter: drop-shadow(0 0 25px red);
+
+    animation: shake 0.3s infinite;
+
+    z-index: 6;
+}
+
+h1 {
+    font-size: clamp(30px, 8vw, 65px);
+    font-weight: 900;
+    margin: 5px 0;
+
+    text-shadow:
+        0 0 10px red,
+        0 0 25px red,
+        0 0 50px darkred;
+
+    animation: flicker 0.15s infinite alternate;
+
+    z-index: 6;
+}
+
+.subtitle {
+    color: #ff5555;
+    font-size: clamp(13px, 4vw, 22px);
+    letter-spacing: 3px;
+    margin-bottom: 20px;
+
+    z-index: 6;
+}
+
+.panel {
+    width: 100%;
+    max-width: 600px;
+
+    border: 1px solid red;
+    background: rgba(40,0,0,0.8);
+
+    padding: 15px;
+    margin: 8px 0;
+
+    box-shadow:
+        0 0 15px rgba(255,0,0,0.3),
+        inset 0 0 15px rgba(255,0,0,0.1);
+
+    z-index: 6;
+}
+
+.status {
+    font-size: clamp(12px, 3.5vw, 16px);
+    color: white;
+    text-align: left;
+    line-height: 1.8;
+}
+
+.status span {
+    color: #ff3333;
+}
+
+.countdown-title {
+    font-size: clamp(17px, 5vw, 27px);
+    font-weight: bold;
+    margin: 15px 0;
+
+    text-shadow: 0 0 15px red;
+
+    z-index: 6;
+}
+
+#countdown {
+    font-size: clamp(45px, 13vw, 85px);
+    font-weight: bold;
+    color: red;
+
+    text-shadow:
+        0 0 15px red,
+        0 0 35px red;
+
+    margin: 10px 0;
+
+    animation: countdownPulse 1s infinite;
+
+    z-index: 6;
+}
+
+.progress-container {
+    width: 100%;
+    max-width: 550px;
+    height: 18px;
+
+    border: 1px solid red;
+    background: #200000;
+
+    overflow: hidden;
+    margin: 15px 0;
+
+    box-shadow: 0 0 15px red;
+
+    z-index: 6;
+}
+
+#progress {
+    height: 100%;
+    width: 0%;
+
+    background: linear-gradient(
+        90deg,
+        darkred,
+        red,
+        #ff7777
+    );
+
+    box-shadow: 0 0 15px red;
+
+    transition: width 0.5s linear;
+}
+
+.alert {
+    color: white;
+    font-size: clamp(13px, 3.5vw, 18px);
+    line-height: 1.6;
+    margin: 15px 0;
+    max-width: 600px;
+
+    z-index: 6;
+}
+
+.alert strong {
+    color: red;
+    text-shadow: 0 0 10px red;
+}
+
+#dynamicMessage {
+    color: red;
+    font-size: clamp(14px, 4vw, 20px);
+    font-weight: bold;
+    min-height: 30px;
+
+    text-shadow: 0 0 10px red;
+
+    z-index: 6;
+}
+
+.siren-indicator {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-top: 15px;
+    font-size: 13px;
+
+    z-index: 6;
+}
+
+.light {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: red;
+
+    box-shadow: 0 0 15px red;
+
+    animation: blink 0.4s infinite alternate;
+}
+
+/* PLAIN RED SCREEN */
+
+#redScreen {
+    display: none;
+
+    position: fixed;
+    inset: 0;
+
+    width: 100vw;
+    height: 100vh;
+
+    background: #ff0000;
+
+    z-index: 999999;
+}
+
+/* SAFE EXIT */
+
+#safeExit {
+    position: fixed;
+    bottom: 15px;
+    right: 15px;
+
+    z-index: 2000000;
+
+    padding: 12px 18px;
+
+    background: #111;
+    color: white;
+
+    border: 1px solid white;
+    border-radius: 5px;
+
+    cursor: pointer;
+}
+
+#exitPanel {
+    display: none;
+
+    position: fixed;
+    inset: 0;
+
+    z-index: 3000000;
+
+    background: rgba(0,0,0,0.95);
+
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+
+    padding: 25px;
+    text-align: center;
+}
+
+#exitPanel h2 {
+    color: red;
+}
+
+#pinInput {
+    padding: 15px;
+    font-size: 20px;
+    width: 180px;
+
+    text-align: center;
+    border: none;
+    border-radius: 5px;
+}
+
+#confirmExit,
+#cancelExit {
+    margin-top: 15px;
+    padding: 13px 25px;
+
+    border: none;
+    border-radius: 5px;
+
+    cursor: pointer;
+}
+
+#confirmExit {
+    background: red;
+    color: white;
+}
+
+#cancelExit {
+    background: #333;
+    color: white;
+}
+
+#errorMessage {
+    color: red;
+}
+
+/* ANIMATIONS */
+
+@keyframes flicker {
+    0% { opacity: 1; }
+    50% { opacity: 0.55; }
+    100% { opacity: 1; }
+}
+
+@keyframes shake {
+    0% { transform: translate(0,0) rotate(0); }
+    25% { transform: translate(-4px,2px) rotate(-2deg); }
+    50% { transform: translate(4px,-2px) rotate(2deg); }
+    75% { transform: translate(-2px,-2px) rotate(-1deg); }
+    100% { transform: translate(0,0) rotate(0); }
+}
+
+@keyframes blink {
+    from { opacity: 0.3; }
+    to { opacity: 1; }
+}
+
+@keyframes backgroundPulse {
+    from { background-color: #080000; }
+    to { background-color: #350000; }
+}
+
+@keyframes screenFlash {
+    from { opacity: 0.1; }
+    to { opacity: 0.8; }
+}
+
+@keyframes countdownPulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.06); }
+    100% { transform: scale(1); }
+}
+
+@media (max-height: 650px) {
+
+    #screen {
+        justify-content: flex-start;
+    }
+
+    .skull {
+        font-size: 65px;
+    }
+
+    h1 {
+        font-size: 30px;
+    }
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<!-- WAV SOUND -->
+
+<audio
+    id="alarmAudio"
+    src="./prank%20sound.wav"
+    preload="auto"
+    loop>
+</audio>
+
+
+<!-- ACTIVATION SCREEN -->
+
+<div id="activationScreen">
+
+    <h1>TAP TO CLAIM OFFER</h1>
+
+    <p>
+        Device simulation ready.<br>
+        Press below to begin the experience.
+    </p>
+
+    <button id="activateBtn">
+        ACTIVATE BOT
+    </button>
+
+</div>
+
+
+<!-- WARNING SCREEN -->
+
+<div id="screen">
+
+    <div class="top-warning">
+        ⚠ CRITICAL SECURITY ALERT ⚠
+    </div>
+
+    <div class="skull">☠️</div>
+
+    <h1>SYSTEM COMPROMISED</h1>
+
+    <div class="subtitle">
+        MALWARE DETECTED!
+    </div>
+
+    <div class="panel">
+
+        <div class="status">
+
+            <div><span>></span> Scanning system...</div>
+
+            <div><span>></span> Detecting security threats...</div>
+
+            <div><span>></span> Access level: CRITICAL</div>
+
+            <div><span>></span> Security breach: SIMULATED</div>
+
+            <div><span>></span> Emergency protocol initiated...</div>
+
+        </div>
+
+    </div>
+
+    <div class="countdown-title">
+        DEVICE SHUTDOWN SIMULATION
+    </div>
+
+    <div id="countdown">00:30</div>
+
+    <div class="progress-container">
+
+        <div id="progress"></div>
+
+    </div>
+
+    <div id="dynamicMessage">
+        Running simulated security scan...
+    </div>
+
+    <div class="alert">
+
+        <h2>
+            YOUR PHONE WILL SHUT DOWN AFTER COUNTDOWN
+            <strong>TAP YOUR SCREEN TO STOP!</strong>
+        </h2>
+
+        <br>
+
+        <strong>VIRUS DETECTED!!</strong>
+
+    </div>
+
+    <div class="siren-indicator">
+
+        <div class="light"></div>
+
+        WARNING SIMULATION ACTIVE
+
+        <div class="light"></div>
+
+    </div>
+
+</div>
+
+
+<!-- PLAIN RED SCREEN -->
+
+<div id="redScreen"></div>
+
+
+<!-- SAFE EXIT BUTTON -->
+
+<button id="safeExit" style="display:none;">
+    SAFE EXIT
+</button>
+
+
+<!-- PIN PANEL -->
+
+<div id="exitPanel">
+
+    <h2>EXIT SIMULATION</h2>
+
+    <p style="color:white;">
+        Enter your security PIN to exit.
+    </p>
+
+    <input
+        type="password"
+        id="pinInput"
+        placeholder="Enter PIN"
+        inputmode="numeric"
+        maxlength="8">
+
+    <button id="confirmExit">
+        CONFIRM EXIT
+    </button>
+
+    <button id="cancelExit">
+        CANCEL
+    </button>
+
+    <p id="errorMessage"></p>
+
+</div>
+
+
+<script>
+
+/* =================================
+   ELEMENTS
+================================= */
+
+const activationScreen =
+    document.getElementById("activationScreen");
+
+const activateBtn =
+    document.getElementById("activateBtn");
+
+const screen =
+    document.getElementById("screen");
+
+const countdownEl =
+    document.getElementById("countdown");
+
+const progressEl =
+    document.getElementById("progress");
+
+const messageEl =
+    document.getElementById("dynamicMessage");
+
+const alarmAudio =
+    document.getElementById("alarmAudio");
+
+const redScreen =
+    document.getElementById("redScreen");
+
+const safeExit =
+    document.getElementById("safeExit");
+
+const exitPanel =
+    document.getElementById("exitPanel");
+
+const pinInput =
+    document.getElementById("pinInput");
+
+const confirmExit =
+    document.getElementById("confirmExit");
+
+const cancelExit =
+    document.getElementById("cancelExit");
+
+const errorMessage =
+    document.getElementById("errorMessage");
+
+
+/* =================================
+   CONFIGURATION
+================================= */
+
+// Change this PIN if you want.
+
+const securityPIN = "1234";
+
+
+/* =================================
+   VARIABLES
+================================= */
+
+let seconds = 30;
+
+let messageIndex = 0;
+
+let finished = false;
+
+let stopped = false;
+
+let messageInterval = null;
+
+let countdownInterval = null;
+
+
+/* =================================
+   MESSAGES
+================================= */
+
+const messages = [
+
+    "Scanning device security...",
+
+    "Checking system integrity...",
+
+    "Simulating unauthorized access...",
+
+    "Analyzing security threats...",
+
+    "Emergency shutdown protocol initiated...",
+
+    "System integrity critically compromised...",
+
+    "Final security scan in progress...",
+
+    "Simulated emergency shutdown pending..."
+
+];
+
+
+/* =================================
+   ACTIVATE BOT
+================================= */
+
+activateBtn.addEventListener("click", async () => {
+
+    try {
+
+        if (!document.fullscreenElement) {
+
+            await document.documentElement.requestFullscreen();
+
+        }
+
+    } catch (error) {
+
+        console.log("Fullscreen unavailable.");
+
+    }
+
+    activationScreen.style.display = "none";
+
+    screen.style.display = "flex";
+
+    safeExit.style.display = "block";
+
+    startPrank();
+
+});
+
+
+/* =================================
+   START PRANK
+================================= */
+
+async function startPrank() {
+
+    stopped = false;
+
+    finished = false;
+
+    seconds = 30;
+
+    messageIndex = 0;
+
+    countdownEl.textContent = "00:30";
+
+    progressEl.style.width = "0%";
+
+    redScreen.style.display = "none";
+
+    messageEl.textContent = messages[0];
+
+    // Start WAV sound.
+
+    try {
+
+        alarmAudio.currentTime = 0;
+
+        alarmAudio.loop = true;
+
+        alarmAudio.volume = 1;
+
+        await alarmAudio.play();
+
+    } catch (error) {
+
+        console.log("Audio playback unavailable.");
+
+    }
+
+
+    // Rotate messages.
+
+    messageInterval = setInterval(() => {
+
+        if (stopped || finished) return;
+
+        messageIndex =
+            (messageIndex + 1) % messages.length;
+
+        messageEl.textContent =
+            messages[messageIndex];
+
+    }, 1500);
+
+
+    // Countdown.
+
+    countdownInterval = setInterval(() => {
+
+        if (stopped || finished) return;
+
+        seconds--;
+
+        if (seconds <= 0) {
+
+            seconds = 0;
+
+            finishPrank();
+
+            return;
+
+        }
+
+        countdownEl.textContent =
+            "00:" + String(seconds).padStart(2, "0");
+
+        const progress =
+            ((30 - seconds) / 30) * 100;
+
+        progressEl.style.width =
+            progress + "%";
+
+    }, 1000);
+
+}
+
+
+/* =================================
+   FINISH PRANK
+================================= */
+
+function finishPrank() {
+
+    finished = true;
+
+    clearInterval(countdownInterval);
+
+    clearInterval(messageInterval);
+
+    // Hide warning interface.
+
+    screen.style.display = "none";
+
+    // Display plain red screen.
+
+    redScreen.style.display = "block";
+
+    // Sound continues until stopped.
+
+    document.title = " ";
+
+}
+
+
+/* =================================
+   TAP RED SCREEN TO STOP SOUND
+================================= */
+
+redScreen.addEventListener("pointerdown", () => {
+
+    alarmAudio.pause();
+
+    alarmAudio.currentTime = 0;
+
+});
+
+
+/* =================================
+   SAFE EXIT BUTTON
+================================= */
+
+safeExit.addEventListener("click", () => {
+
+    exitPanel.style.display = "flex";
+
+    pinInput.value = "";
+
+    errorMessage.textContent = "";
+
+    pinInput.focus();
+
+});
+
+
+/* =================================
+   CANCEL EXIT
+================================= */
+
+cancelExit.addEventListener("click", () => {
+
+    exitPanel.style.display = "none";
+
+});
+
+
+/* =================================
+   CONFIRM EXIT
+================================= */
+
+confirmExit.addEventListener("click", async () => {
+
+    if (pinInput.value === securityPIN) {
+
+        // Stop everything.
+
+        clearInterval(countdownInterval);
+
+        clearInterval(messageInterval);
+
+        alarmAudio.pause();
+
+        alarmAudio.currentTime = 0;
+
+        // Reset variables.
+
+        stopped = true;
+
+        finished = false;
+
+        seconds = 30;
+
+        // Hide all prank screens.
+
+        screen.style.display = "none";
+
+        redScreen.style.display = "none";
+
+        exitPanel.style.display = "none";
+
+        safeExit.style.display = "none";
+
+        // Reset activation screen.
+
+        activationScreen.style.display = "flex";
+
+        countdownEl.textContent = "00:30";
+
+        progressEl.style.width = "0%";
+
+        document.title = "DEVICE CONTROL BOT";
+
+        // Leave fullscreen.
+
+        if (document.fullscreenElement) {
+
+            await document.exitFullscreen();
+
+        }
+
+    } else {
+
+        errorMessage.textContent =
+            "INCORRECT PIN! TRY AGAIN.";
+
+    }
+
+});
+
+
+/* =================================
+   ENTER KEY SUPPORT
+================================= */
+
+pinInput.addEventListener("keydown", (event) => {
+
+    if (event.key === "Enter") {
+
+        confirmExit.click();
+
+    }
+
+});
+
+
+/* =================================
+   CLEANUP
+================================= */
+
+window.addEventListener("pagehide", () => {
+
+    alarmAudio.pause();
+
+});
+
+</script>
+
+</body>
+
+</html>
