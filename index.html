@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Survivor Rush</title>
+<title>Survivor Rush</title><meta name="description" content="Survivor Rush: a fast 5-level survival roguelike. Fight hordes, beat 5 bosses, unlock upgrades.">
 <style>
 :root{--pn:#fdf6ff;--tx:#2b1646;--mu:#7a5fa0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--pn:#1e1636;--tx:#f5ecff;--mu:#b39bd9;color-scheme:dark}}
@@ -20,7 +20,7 @@ button:disabled{background:#8a7aa6;box-shadow:0 4px 0 #5f5280;opacity:.7;cursor:
 .sr{display:flex;justify-content:space-between;align-items:center;text-align:left;padding:4px 0}
 .co{font-size:20px;font-weight:800}
 .cd{display:block;width:100%;text-align:left;margin:8px 0;background:#6a4cff;box-shadow:0 4px 0 #3b2aa8}
-.cd small,.lc small{color:#e2d9ff}button{min-height:44px}html,body{overscroll-behavior:none;-webkit-touch-callout:none}@media (min-width:760px){.pnl{max-width:640px;padding:26px}.lv{grid-template-columns:1fr 1fr}h1{font-size:38px}}@media (max-height:480px){.pnl{padding:12px}h1{font-size:24px}}
+.cd small,.lc small{color:#e2d9ff}button{min-height:44px}.big{font-size:22px;padding:14px 40px;background:#2ecc71;box-shadow:0 5px 0 #1a8a4a}.tt{font-size:36px;letter-spacing:1px;background:linear-gradient(90deg,#ff4f7b,#ffb347);-webkit-background-clip:text;background-clip:text;color:transparent}.lg{font-size:56px}.hp{text-align:left}.hp li{margin:6px 0}.hp ul{padding-left:20px;margin:6px 0}.sr input{width:140px}.sr button{min-width:76px}html,body{overscroll-behavior:none;-webkit-touch-callout:none}@media (min-width:760px){.pnl{max-width:640px;padding:26px}.lv{grid-template-columns:1fr 1fr}h1{font-size:38px}}@media (max-height:480px){.pnl{padding:12px}h1{font-size:24px}}
 </style></head><body>
 <canvas id="c"></canvas><div id="ui"></div>
 <script>
@@ -59,14 +59,34 @@ function bossAI(e,dt,lv){const en=e.ph==2,r=en?1.8:1;
  else if(L==1){fan(e,en?9:7,1.5,200);ring(e,10,110,0)}
  else if(L==2)ring(e,lv.sh+10,120,Math.random()*6);
  else{fan(e,en?7:5,1.2,210);ring(e,lv.sh,130,Math.random()*6)}}
+let mT=null,mi=0,SR='home',rc=0;
+function tone(f,d,v,ty){try{const o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0005,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+function mus(on){if(mT){clearInterval(mT);mT=null}if(!on||!S.set.music)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){return}
+ const N=[0,3,7,10,12,10,7,3],B=[0,0,-2,-2,-4,-4,-2,-2],f=n=>110*Math.pow(2,n/12);
+ mT=setInterval(()=>{if(!S.set.music||document.hidden)return;const v=S.set.vol*(st=='play'?.3:1)*.16,i=mi++;tone(f(24+N[i%8]+(Math.floor(i/16)%2?5:0)),.2,v,'square');if(i%2==0)tone(f(B[(i>>1)%8]),.36,v*1.6,'triangle')},220)}
+function bg(ts){const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1a0f2e');g.addColorStop(1,'#0b1f3a');cx.fillStyle=g;cx.fillRect(0,0,W,H);for(let i=0;i<46;i++){const x=((i*173)%W+Math.sin(ts/2000+i)*30+W)%W,y=H+20-((i*97+ts/(14+i%5*6))%(H+40));cx.fillStyle='hsla('+(i*47)%360+',80%,65%,.5)';cx.beginPath();cx.arc(x,y,2+i%4,0,7);cx.fill()}}
+function msg(t,c){MS={t,c,l:2.4}}
+function bonus(k){const a=Math.random()*6.283,d=k=='b'?140:90;BP.push({x:P.x+Math.cos(a)*d,y:P.y+Math.sin(a)*d,k,l:k=='b'?18:14});msg(k=='b'?'BOSS BLAST appeared! Grab it!':'SURVIVAL BONUS! Grab it: +50% HP',k=='b'?'#ffd54f':'#6dff9c');sfx(900,.3)}
+function splash(){st='menu';ui('<div class="pnl" onclick="mus(1);home()" style="cursor:pointer"><div class="lg">\u2694\ufe0f</div><h1 class="tt">SURVIVOR RUSH</h1><p>Tap anywhere to start</p></div>')}
+function home(){st='menu';ui('<div class="pnl"><div class="lg">\u2694\ufe0f</div><h1 class="tt">SURVIVOR RUSH</h1><p>Survive the horde. Defeat 5 bosses.</p><button class="big" onclick="menu()">\u25b6 PLAY</button><br><button onclick="help()">How to play</button><button onclick="SR=\'home\';settings()">Settings</button><small>v1.0 \u00b7 Progress saves on this device</small></div>')}
+function help(){ui('<div class="pnl hp"><h1>How to play</h1><ul><li><b>Goal:</b> survive each level, then defeat its boss. Clear all 5 levels.</li><li><b>Move:</b> drag anywhere on the screen (phone/tablet) or use WASD / arrow keys. You shoot automatically.</li><li><b>Level up:</b> collect cyan gems, then pick 1 of 3 upgrades. Weapons and perks stack into your build.</li><li><b>Boss time:</b> in the last 30s before the boss you get 3 guns. When the boss arrives you get 5.</li><li><b>Boss Blast \u26a1</b> (levels 2-5): appears during boss fights. Grab it to take 50% off the boss health.</li><li><b>Survival Bonus +:</b> when you are low and swarmed during a boss fight, a green bonus appears: +50% HP.</li><li><b>Coins:</b> earned every run. Spend them on permanent upgrades in the Play menu.</li><li><b>Each level is different:</b> darkness, lava, ice and gravity rifts, each with its own enemies, boss and hero.</li><li><b>Pause:</b> tap the pause button or press P / Esc.</li></ul><button onclick="home()">Back</button></div>')}
+function settings(){const r=(k,n)=>'<div class="sr"><span>'+n+'</span><button onclick="tg(\''+k+'\')">'+(S.set[k]?'ON':'OFF')+'</button></div>';
+ ui('<div class="pnl"><h1>Settings</h1>'+r('music','Background music')+'<div class="sr"><span>Music volume</span><input type="range" min="0" max="100" value="'+S.set.vol*100+'" oninput="S.set.vol=this.value/100;sv()"></div>'+r('sfx','Sound effects')+r('shake','Screen shake')+r('vib','Vibration')+'<div class="sr"><span>Reset progress</span><button id="rst" onclick="rst()">Reset</button></div><button onclick="back()">Back</button></div>')}
+function tg(k){S.set[k]=S.set[k]?0:1;sv();if(k=='music')mus(1);settings()}
+function rst(){if(!rc){rc=1;$('rst').textContent='Tap to confirm';return}rc=0;S.coins=0;S.max=1;S.clr={};S.up={pow:0,vit:0,spd:0,grd:0};S.seen=0;sv();settings()}
+function back(){rc=0;if(SR=='pause')pause();else home()}
+function pause(){if(st=='play')st='pause';if(st!='pause')return;ui('<div class="pnl"><h1>Paused</h1><button class="big" onclick="resume()">Resume</button><br><button onclick="SR=\'pause\';settings()">Settings</button><button onclick="home()">Quit to menu</button></div>')}
+function resume(){hide();st='play'}
+addEventListener('keydown',e=>{if(e.key=='Escape'||e.key=='p'){if(st=='play')pause();else if(st=='pause')resume()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 const TY=[{r:10,hp:10,s:55,dm:8,x:1},{r:8,hp:6,s:95,dm:6,x:1},{r:17,hp:45,s:36,dm:14,x:4}];
 const WP={bolt:['Bolt','Fires at the nearest enemy'],blade:['Spin Blades','Blades orbit around you'],nova:['Nova','Pulses damage all around you']};
 const PS={might:['Might','+15% damage'],haste:['Haste','+12% attack speed'],magnet:['Magnet','+40% pickup range'],swift:['Swift','+8% move speed'],vigor:['Vigor','+30 max HP and heal']};
 const UP={pow:['Power','+10% damage'],vit:['Vitality','+20 max HP'],spd:['Swiftness','+6% move speed'],grd:['Greed','+15% coins']};
 let S={coins:0,max:1,clr:{},up:{pow:0,vit:0,spd:0,grd:0}};
 try{Object.assign(S,JSON.parse(localStorage.getItem('sr1')||'{}'))}catch(e){}
-function sv(){try{localStorage.setItem('sr1',JSON.stringify(S))}catch(e){}}
-let ac;function sfx(f,t=.1,ty='triangle'){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),v=ac.createGain();o.type=ty;o.frequency.value=f;v.gain.setValueAtTime(.12,ac.currentTime);v.gain.exponentialRampToValueAtTime(.001,ac.currentTime+t);o.connect(v);v.connect(ac.destination);o.start();o.stop(ac.currentTime+t)}catch(e){}}
+S.set=Object.assign({music:1,vol:.5,sfx:1,shake:1,vib:1},S.set);function sv(){try{localStorage.setItem('sr1',JSON.stringify(S))}catch(e){}}
+let ac;function sfx(f,t=.1,ty='triangle'){if(!S.set.sfx)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),v=ac.createGain();o.type=ty;o.frequency.value=f;v.gain.setValueAtTime(.12,ac.currentTime);v.gain.exponentialRampToValueAtTime(.001,ac.currentTime+t);o.connect(v);v.connect(ac.destination);o.start();o.stop(ac.currentTime+t)}catch(e){}}
 function ui(h){const u=$('ui');u.innerHTML=h;u.style.display='flex'}
 function hide(){$('ui').style.display='none'}
 const fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
@@ -75,34 +95,38 @@ function menu(){st='menu';
  LV.forEach((l,i)=>{const ok=i<S.max;h+=`<button class="lc" ${ok?'':'disabled'} onclick="go(${i})">${i+1}. ${l.n}${S.clr[i]?' ✔':''}${ok?'':' 🔒'}<small>${LX[i].tw}<br>${CH[i].n}: ${CH[i].t}</small></button>`});
  h+='</div><h3>Permanent upgrades</h3>';
  for(const k in UP){const n=S.up[k],c=30+n*30;h+=`<div class="sr"><span>${UP[k][0]} Lv${n}<small>${UP[k][1]}</small></span><button onclick="buy('${k}')" ${n>=8||S.coins<c?'disabled':''}>${n>=8?'MAX':'🪙 '+c}</button></div>`}
- ui(h+'</div>')}
+ ui(h+'<button onclick="home()">\u2190 Home</button></div>')}
 function buy(k){const c=30+S.up[k]*30;if(S.coins>=c&&S.up[k]<8){S.coins-=c;S.up[k]++;sv();sfx(600);menu()}}
-let P,E,G,BU,EB,PA,NV,HZ=[],hzt=2,t,kills,L,st='menu',boss,sh=0,sp=0,OPT=[],jt=null;
+let P,E,G,BU,EB,PA,NV,HZ=[],hzt=2,BP=[],bt=0,bn=0,hn=0,hc=0,MS=null,t,kills,L,st='menu',boss,sh=0,sp=0,OPT=[],jt=null;
 const keys={};addEventListener('keydown',e=>keys[e.key.toLowerCase()]=1);addEventListener('keyup',e=>delete keys[e.key.toLowerCase()]);
-cv.addEventListener('pointerdown',e=>{jt={sx:e.clientX,sy:e.clientY,x:e.clientX,y:e.clientY,id:e.pointerId}});
+cv.addEventListener('pointerdown',e=>{if(st=='play'&&e.clientX>W-56&&e.clientY<52){pause();return}jt={sx:e.clientX,sy:e.clientY,x:e.clientX,y:e.clientY,id:e.pointerId}});
 cv.addEventListener('pointermove',e=>{if(jt&&e.pointerId===jt.id){jt.x=e.clientX;jt.y=e.clientY}});
 addEventListener('pointerup',()=>jt=null);addEventListener('pointercancel',()=>jt=null);
 function stats(){const p=P.ps,u=S.up;P.mhp=100+u.vit*20+(p.vigor||0)*30;P.spd=150*(1+.06*u.spd+.08*(p.swift||0));P.dm=(1+.1*u.pow)*(1+.15*(p.might||0));P.rt=1+.12*(p.haste||0);P.mg=70*(1+.4*(p.magnet||0));if(L==1)P.mg*=1.4;if(L==2){P.dm*=1.3;P.mhp+=30}if(L==3)P.rt*=1.25;if(L==4)P.spd*=1.2}
 function go(i){L=i;P={x:0,y:0,hp:100,xp:0,lv:1,need:8,w:{bolt:1},ps:{},inv:0,cd:{bolt:0,nova:1},ang:0};stats();P.hp=P.mhp;
- E=[];G=[];BU=[];EB=[];PA=[];NV=[];HZ=[];hzt=2;t=0;kills=0;boss=null;sp=0;sh=0;hide();st='play'}
+ E=[];G=[];BU=[];EB=[];PA=[];NV=[];HZ=[];hzt=2;BP=[];bt=0;bn=0;hn=0;hc=0;MS=null;t=0;kills=0;boss=null;sp=0;sh=0;hide();st='play'}
 function spawn(){const lv=LV[L],a=Math.random()*6.283,d=Math.max(W,H)/Z*.6+40,r=Math.random();
  const ty=(r<.1+L*.03&&t>25)?2:r<.45?1:0,T=TY[ty],k=1+L*.5+t/110;
  E.push({x:P.x+Math.cos(a)*d,y:P.y+Math.sin(a)*d,r:T.r,hp:T.hp*k,mh:T.hp*k,s:T.s*(1+L*.04),dm:T.dm+L*2,c:lv.en[ty],f:0,bh:0,sl:0,ty,k:LX[L].k[ty]})}
-function spawnBoss(){const lv=LV[L];boss={x:P.x+Math.min(W,H)/Z*.7,y:P.y,r:40,hp:lv.bh,mh:lv.bh,s:48+L*7,dm:18,c:lv.bo,f:0,bh:0,ty:9,cd:2,sm:5,ph:1,tp:4,sl:0,k:L==0?'d':''};E.push(boss);sfx(80,.6,'sawtooth');sh=14}
+function spawnBoss(){const lv=LV[L];boss={x:P.x+Math.min(W,H)/Z*.7,y:P.y,r:40,hp:lv.bh,mh:lv.bh,s:48+L*7,dm:18,c:lv.bo,f:0,bh:0,ty:9,cd:2,sm:5,ph:1,tp:4,sl:0,k:L==0?'d':''};E.push(boss);msg('BOSS: '+BN[L],'#ff5252');bt=0;sfx(80,.6,'sawtooth');sh=14}
 function near(){let b=null,bd=450*450;for(const e of E){const d=(e.x-P.x)**2+(e.y-P.y)**2;if(d<bd){bd=d;b=e}}return b}
-function hurt(d){if(P.inv>0)return;P.hp-=d;P.inv=.45;sh=8;sfx(140,.12,'square');if(P.hp<=0)fin(false)}
+function hurt(d){if(P.inv>0)return;P.hp-=d;P.inv=.45;sh=8;if(S.set.vib&&navigator.vibrate)navigator.vibrate(30);sfx(140,.12,'square');if(P.hp<=0)fin(false)}
 function die(e){kills++;for(let i=0;i<(e.ty==9?40:6);i++)PA.push({x:e.x,y:e.y,vx:(Math.random()-.5)*260,vy:(Math.random()-.5)*260,l:.5,c:e.c});
  if(e.ty==9){fin(true);return}G.push({x:e.x,y:e.y,v:TY[e.ty].x});sfx(220+Math.random()*80,.05)}
 function upd(dt){const lv=LV[L];t+=dt;
  let dx=0,dy=0;if(keys.a||keys.arrowleft)dx--;if(keys.d||keys.arrowright)dx++;if(keys.w||keys.arrowup)dy--;if(keys.s||keys.arrowdown)dy++;
  if(jt){const ax=jt.x-jt.sx,ay=jt.y-jt.sy,m=Math.hypot(ax,ay);if(m>6){const f=Math.min(1,m/50);dx=ax/m*f;dy=ay/m*f}}
  const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m}
- const kk=L==3?2.2:30;P.vx=(P.vx||0)+(dx*P.spd-(P.vx||0))*Math.min(1,kk*dt);P.vy=(P.vy||0)+(dy*P.spd-(P.vy||0))*Math.min(1,kk*dt);P.x+=P.vx*dt;P.y+=P.vy*dt;P.inv-=dt;sh*=.88;
+ const kk=L==3?2.2:30;P.vx=(P.vx||0)+(dx*P.spd-(P.vx||0))*Math.min(1,kk*dt);P.vy=(P.vy||0)+(dy*P.spd-(P.vy||0))*Math.min(1,kk*dt);P.x+=P.vx*dt;P.y+=P.vy*dt;P.inv-=dt;sh*=S.set.shake?.88:0;
  sp-=dt;if(sp<=0){sp=Math.max(.14,.75-t/160-L*.04)*(boss?2:1);const n=1+(t>45)+(L>1)+(t>90);for(let i=0;i<n&&E.length<230;i++)spawn()}
  if(!boss&&t>=lv.dur)spawnBoss();
  if(LX[L].hz){hzt-=dt;if(hzt<=0){const lava=L==2;hzt=LX[L].hz/(boss&&lava?2:1);const a=Math.random()*6.283,r=Math.random()*200;HZ.push({x:P.x+Math.cos(a)*r,y:P.y+Math.sin(a)*r,r:lava?65:130,l:lava?1.3:4,m:lava?1.3:4})}}
  for(const z of HZ){z.l-=dt;const d=Math.hypot(P.x-z.x,P.y-z.y)||1;if(L==2){if(z.l<=0&&d<z.r){hurt(16);z.r=0}}else if(d<z.r){P.x+=(z.x-P.x)/d*85*dt;P.y+=(z.y-P.y)/d*85*dt;if(d<26)hurt(8)}}
  HZ=HZ.filter(z=>z.l>0&&z.r>0);
+ if(MS){MS.l-=dt;if(MS.l<=0)MS=null}
+ if(boss&&boss.hp>0){bt+=dt;hc-=dt;if(L>=1&&bn<3&&bt>[6,30,60][bn]){bn++;bonus('b')}let sw=0;for(const e of E)if(e.ty!=9&&(e.x-P.x)**2+(e.y-P.y)**2<170*170)sw++;if(hn<3&&hc<=0&&P.hp<P.mhp*.45&&sw>=5){hn++;hc=25;bonus('h')}}
+ for(const b of BP){b.l-=dt;if(Math.hypot(b.x-P.x,b.y-P.y)<36){b.l=0;if(b.k=='b'){if(boss&&boss.hp>0){boss.hp-=boss.mh*.5;boss.f=.4;sh=18;msg('BOSS BLAST! -50% boss health','#ffd54f');sfx(60,.6,'sawtooth');for(let i=0;i<40;i++)PA.push({x:boss.x,y:boss.y,vx:(Math.random()-.5)*420,vy:(Math.random()-.5)*420,l:.6,c:'#ffd54f'})}}else{P.hp=Math.min(P.mhp,P.hp+P.mhp*.5);msg('+50% HP','#6dff9c');sfx(1000,.3)}}}
+ BP=BP.filter(b=>b.l>0);
  const w=P.w;
  if(w.bolt){P.cd.bolt-=dt*P.rt;if(P.cd.bolt<=0){const tg=near();if(tg){const l=w.bolt;P.cd.bolt=Math.max(.2,.7-l*.07);const n=Math.max(1+(l>=3)+(l>=5),boss?5:t>=lv.dur-30?3:1),tl=nearN(n);
   for(let i=0;i<n;i++){const q=tl[i%tl.length],aa=Math.atan2(q.y-P.y,q.x-P.x)+(i>=tl.length?(i%2?.07:-.07):0);BU.push({x:P.x,y:P.y,vx:Math.cos(aa)*430,vy:Math.sin(aa)*430,d:(8+l*3.5)*P.dm,l:1.4,p:(l>=4?3:2)+(L==1?2:0),r:L==2?13:9,sl:L==3,hm:L==4,h:new Set()})}}}}
@@ -115,7 +139,7 @@ function upd(dt){const lv=LV[L];t+=dt;
  for(const e of E){e.f-=dt;e.bh-=dt;const ex=P.x-e.x,ey=P.y-e.y,d=Math.hypot(ex,ey)||1;mv(e,dt,ex,ey,d);
   if(e.bh<=0)for(const q of bp)if((e.x-q.x)**2+(e.y-q.y)**2<(e.r+9)**2){e.hp-=bd;e.f=.08;e.bh=.35;break}
   if(d<e.r+16)hurt(e.dm);
-  if(e.ty==9){if(e.ph==1&&e.hp<e.mh/2){e.ph=2;e.s*=1.4;sh=14;sfx(70,.5,'sawtooth')}
+  if(e.ty==9){if(e.ph==1&&e.hp<e.mh/2){e.ph=2;e.s*=1.4;msg('BOSS ENRAGED!','#ff5252');sh=14;sfx(70,.5,'sawtooth')}
    bossAI(e,dt,lv);
    }}
  for(const b of EB){b.x+=b.vx*dt;b.y+=b.vy*dt;b.l-=dt;if((b.x-P.x)**2+(b.y-P.y)**2<22*22){hurt(12);b.l=0}}
@@ -142,6 +166,7 @@ function draw(){const lv=LV[L],ox=W/2-P.x*Z+(Math.random()-.5)*sh,oy=H/2-P.y*Z+(
  const gz=70*Z;for(let x=ox%gz;x<W;x+=gz){cx.moveTo(x,0);cx.lineTo(x,H)}for(let y=oy%gz;y<H;y+=gz){cx.moveTo(0,y);cx.lineTo(W,y)}cx.stroke();
  cx.save();cx.translate(ox,oy);cx.scale(Z,Z);
  for(const z of HZ){if(L==2){cx.fillStyle='rgba(255,90,0,'+(.2+(1-z.l/z.m)*.45)+')';cx.beginPath();cx.arc(z.x,z.y,z.r,0,7);cx.fill()}else{cx.strokeStyle='#d36bff';cx.lineWidth=4;cx.beginPath();cx.arc(z.x,z.y,z.r*(.6+.4*Math.sin(t*6)),0,7);cx.stroke();cx.fillStyle='#000';cx.beginPath();cx.arc(z.x,z.y,22,0,7);cx.fill()}}
+ for(const b of BP){const p=1+.15*Math.sin(t*8),c=b.k=='b'?'#ffd54f':'#6dff9c';cx.globalAlpha=b.l<4&&Math.floor(t*8)%2?.4:1;cx.fillStyle=c;cx.beginPath();cx.arc(b.x,b.y,22*p,0,7);cx.fill();cx.fillStyle='#000';cx.font='bold 22px sans-serif';cx.textAlign='center';cx.fillText(b.k=='b'?'\u26a1':'+',b.x,b.y+8);cx.strokeStyle=c;cx.lineWidth=3;cx.beginPath();cx.arc(b.x,b.y,34*p,0,7);cx.stroke();cx.globalAlpha=1}
  cx.fillStyle='#5ef0ff';for(const g of G){cx.beginPath();cx.arc(g.x,g.y,4,0,7);cx.fill()}
  for(const n of NV){const k=1-n.l/.3;cx.strokeStyle=`rgba(255,255,255,${n.l/.3})`;cx.lineWidth=5;cx.beginPath();cx.arc(n.x,n.y,n.R*k,0,7);cx.stroke()}
  for(const e of E){cx.fillStyle=e.f>0?'#fff':e.c;shp(e.x,e.y,e.r,LX[L].sd,LX[L].sr);
@@ -160,9 +185,11 @@ function draw(){const lv=LV[L],ox=W/2-P.x*Z+(Math.random()-.5)*sh,oy=H/2-P.y*Z+(
  if(boss&&boss.hp>0){cx.fillStyle='#0008';cx.fillRect(W/2-120,T+36,240,12);cx.fillStyle=boss.ph==2?'#ff2e2e':lv.bo;cx.fillRect(W/2-120,T+36,240*boss.hp/boss.mh,12);cx.fillStyle='#fff';cx.font='bold 14px sans-serif';cx.fillText(BN[L]+(boss.ph==2?' (ENRAGED)':''),W/2,T+30)}
  else cx.fillText(boss?'':fmt(Math.max(0,lv.dur-t))+' until boss',W/2,T+10);
  if(boss||t>=lv.dur-30){cx.fillStyle='#ffd54f';cx.font='bold 15px sans-serif';cx.fillText(boss?'5 GUNS':'3 GUNS',W/2,T+66)}
+ if(MS){cx.globalAlpha=Math.min(1,MS.l);cx.fillStyle=MS.c;cx.font='bold 22px sans-serif';cx.textAlign='center';cx.fillText(MS.t,W/2,H*.3);cx.globalAlpha=1}
+ if(!S.seen){cx.fillStyle='#fff';cx.font='bold 16px sans-serif';cx.textAlign='center';cx.fillText('Drag or use WASD to move. You shoot automatically!',W/2,H*.7);if(t>6){S.seen=1;sv()}}
  cx.fillStyle='#0008';cx.fillRect(0,H-10,W,10);cx.fillStyle='#5ef0ff';cx.fillRect(0,H-10,W*P.xp/P.need,10);
- }cx.restore();if(jt){cx.strokeStyle='#fff6';cx.lineWidth=3;cx.beginPath();cx.arc(jt.sx,jt.sy,50,0,7);cx.stroke();cx.fillStyle='#fff6';cx.beginPath();cx.arc(jt.sx+Math.max(-50,Math.min(50,jt.x-jt.sx)),jt.sy+Math.max(-50,Math.min(50,jt.y-jt.sy)),20,0,7);cx.fill()}}
+ }cx.restore();cx.fillStyle='#0008';cx.fillRect(W-50,8,38,38);cx.fillStyle='#fff';cx.fillRect(W-40,17,6,20);cx.fillRect(W-28,17,6,20);if(jt){cx.strokeStyle='#fff6';cx.lineWidth=3;cx.beginPath();cx.arc(jt.sx,jt.sy,50,0,7);cx.stroke();cx.fillStyle='#fff6';cx.beginPath();cx.arc(jt.sx+Math.max(-50,Math.min(50,jt.x-jt.sx)),jt.sy+Math.max(-50,Math.min(50,jt.y-jt.sy)),20,0,7);cx.fill()}}
 let lt=0;function lp(ts){const dt=Math.min(.05,(ts-lt)/1000||0);lt=ts;if(st=='play')upd(dt);
- if(P&&st!='menu')draw();else{cx.fillStyle='#0d0a1f';cx.fillRect(0,0,W,H)}requestAnimationFrame(lp)}
-menu();requestAnimationFrame(lp);
+ if(P&&st!='menu')draw();else bg(ts);requestAnimationFrame(lp)}
+splash();requestAnimationFrame(lp);
 </script></body></html>
