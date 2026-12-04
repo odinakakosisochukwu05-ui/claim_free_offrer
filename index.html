@@ -39,7 +39,7 @@ const LX=[
 {k:['d','w','t'],sd:4,sr:0,hz:2.2,tw:'Erupting lava. Chargers. Titan floods lava.'},
 {k:['s','w','t'],sd:6,sr:0,tw:'Slippery ice. Snow archers. Queen spirals.'},
 {k:['p','s','d'],sd:3,sr:-1.57,hz:5,tw:'Gravity rifts. Blinkers. Lord teleports.'}];
-const CH=[{n:'Ranger',c:'#35e0ff',sd:0,r:0,t:'balanced'},{n:'Crystal Mage',c:'#c4a1ff',sd:4,r:.785,t:'piercing shots, wide pickup'},{n:'Fire Knight',c:'#ff8a3c',sd:4,r:0,t:'big fireballs, +damage, +HP'},{n:'Frost Archer',c:'#a8f0ff',sd:6,r:0,t:'slowing shots, fast fire'},{n:'Void Walker',c:'#ff5ec8',sd:3,r:-1.57,t:'homing shots, +speed'}];
+const CH=[{n:'Ranger',c:'#35e0ff',sd:0,r:0,t:'balanced'},{n:'Crystal Mage',c:'#c4a1ff',sd:4,r:.785,t:'piercing shots, wide pickup',pr:2,mg:1.4},{n:'Fire Knight',c:'#ff8a3c',sd:4,r:0,t:'big fireballs, +damage, +HP',dm:1.3,hp:30,br:13,bc:'#ffb347'},{n:'Frost Archer',c:'#a8f0ff',sd:6,r:0,t:'slowing shots, fast fire',rt:1.25,sl:1,bc:'#bdf4ff'},{n:'Void Walker',c:'#ff5ec8',sd:3,r:-1.57,t:'homing shots, +speed',sp:1.2,hm:1},{n:'Shadow Ninja',c:'#9aa0ff',sd:5,r:-1.57,t:'+30% speed, +20% fire rate',sp:1.3,rt:1.2,bc:'#c9ccff'},{n:'Storm Mage',c:'#ffe14d',sd:8,r:.39,t:'huge piercing lightning shots',pr:3,br:11,dm:1.15,bc:'#fff27a'},{n:'Golden Guardian',c:'#ffd54f',sd:6,r:.52,t:'+80 HP, +10% damage, huge pickup range',hp:80,mg:1.5,dm:1.1,bc:'#ffe9a0'}];
 const BN=['Slime King','Crystal Golem','Magma Titan','Frost Queen','Void Lord'];
 function shp(x,y,r,n,rot){cx.beginPath();if(!n)cx.arc(x,y,r,0,7);else{for(let i=0;i<n;i++){const a=rot+i*6.283/n,px=x+Math.cos(a)*r,py=y+Math.sin(a)*r;i?cx.lineTo(px,py):cx.moveTo(px,py)}cx.closePath()}cx.fill()}
 function nearN(n){return E.map(e=>[(e.x-P.x)**2+(e.y-P.y)**2,e]).filter(a=>a[0]<450*450).sort((a,b)=>a[0]-b[0]).slice(0,n).map(a=>a[1])}
@@ -68,22 +68,36 @@ function bg(ts){const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1a0f
 function msg(t,c){MS={t,c,l:2.4}}
 function bonus(k){const a=Math.random()*6.283,d=k=='b'?140:90;BP.push({x:P.x+Math.cos(a)*d,y:P.y+Math.sin(a)*d,k,l:k=='b'?18:14});msg(k=='b'?'BOSS BLAST appeared! Grab it!':'SURVIVAL BONUS! Grab it: +50% HP',k=='b'?'#ffd54f':'#6dff9c');sfx(900,.3)}
 function splash(){st='menu';ui('<div class="pnl" onclick="mus(1);home()" style="cursor:pointer"><div class="lg">\u2694\ufe0f</div><h1 class="tt">SURVIVOR RUSH</h1><p>Tap anywhere to start</p></div>')}
-function home(){st='menu';ui('<div class="pnl"><div class="lg">\u2694\ufe0f</div><h1 class="tt">SURVIVOR RUSH</h1><p>Survive the horde. Defeat 5 bosses.</p><button class="big" onclick="menu()">\u25b6 PLAY</button><br><button onclick="help()">How to play</button><button onclick="SR=\'home\';settings()">Settings</button><small>v1.0 \u00b7 Progress saves on this device</small></div>')}
-function help(){ui('<div class="pnl hp"><h1>How to play</h1><ul><li><b>Goal:</b> survive each level, then defeat its boss. Clear all 5 levels.</li><li><b>Move:</b> drag anywhere on the screen (phone/tablet) or use WASD / arrow keys. You shoot automatically.</li><li><b>Level up:</b> collect cyan gems, then pick 1 of 3 upgrades. Weapons and perks stack into your build.</li><li><b>Boss time:</b> in the last 30s before the boss you get 3 guns. When the boss arrives you get 5.</li><li><b>Boss Blast \u26a1</b> (levels 2-5): appears during boss fights. Grab it to take 50% off the boss health.</li><li><b>Survival Bonus +:</b> when you are low and swarmed during a boss fight, a green bonus appears: +50% HP.</li><li><b>Coins:</b> earned every run. Spend them on permanent upgrades in the Play menu.</li><li><b>Each level is different:</b> darkness, lava, ice and gravity rifts, each with its own enemies, boss and hero.</li><li><b>Pause:</b> tap the pause button or press P / Esc.</li></ul><button onclick="home()">Back</button></div>')}
+function home(){st='menu';ui('<div class="pnl"><div class="lg">\u2694\ufe0f</div><h1 class="tt">SURVIVOR RUSH</h1><p>Survive the horde. Defeat 5 bosses.</p><button class="big" onclick="menu()">\u25b6 PLAY</button><br><button onclick="help()">How to play</button><button onclick="lbd()">Leaderboard</button><button onclick="SR=\'home\';settings()">Settings</button><small>v1.0 \u00b7 Progress saves on this device</small></div>')}
+function help(){ui('<div class="pnl hp"><h1>How to play</h1><ul><li><b>Goal:</b> survive each level, then defeat its boss. Clear all 5 levels.</li><li><b>Move:</b> drag anywhere on the screen (phone/tablet) or use WASD / arrow keys. You shoot automatically.</li><li><b>Level up:</b> collect cyan gems, then pick 1 of 3 upgrades. Weapons and perks stack into your build.</li><li><b>Boss time:</b> in the last 30s before the boss you get 3 guns. When the boss arrives you get 5.</li><li><b>Boss Blast \u26a1</b> (levels 2-5): appears during boss fights. Grab it to take 50% off the boss health.</li><li><b>Survival Bonus +:</b> when you are low and swarmed during a boss fight, a green bonus appears: +50% HP.</li><li><b>Coins:</b> earned every run. Spend them on permanent upgrades in the Play menu.</li><li><b>Each level is different:</b> darkness, lava, ice and gravity rifts, each with its own enemies, boss and hero.</li><li><b>Heroes and Hard mode:</b> buy extra heroes with coins. Beat level 5 to unlock Hard mode: tougher enemies and bosses, double coins.</li><li><b>Leaderboard:</b> set your name and your best scores are ranked online when available.</li><li><b>Pause:</b> tap the pause button or press P / Esc.</li></ul><button onclick="home()">Back</button></div>')}
 function settings(){const r=(k,n)=>'<div class="sr"><span>'+n+'</span><button onclick="tg(\''+k+'\')">'+(S.set[k]?'ON':'OFF')+'</button></div>';
  ui('<div class="pnl"><h1>Settings</h1>'+r('music','Background music')+'<div class="sr"><span>Music volume</span><input type="range" min="0" max="100" value="'+S.set.vol*100+'" oninput="S.set.vol=this.value/100;sv()"></div>'+r('sfx','Sound effects')+r('shake','Screen shake')+r('vib','Vibration')+'<div class="sr"><span>Reset progress</span><button id="rst" onclick="rst()">Reset</button></div><button onclick="back()">Back</button></div>')}
 function tg(k){S.set[k]=S.set[k]?0:1;sv();if(k=='music')mus(1);settings()}
-function rst(){if(!rc){rc=1;$('rst').textContent='Tap to confirm';return}rc=0;S.coins=0;S.max=1;S.clr={};S.up={pow:0,vit:0,spd:0,grd:0};S.seen=0;sv();settings()}
+function rst(){if(!rc){rc=1;$('rst').textContent='Tap to confirm';return}rc=0;S.coins=0;S.max=1;S.clr={};S.up={pow:0,vit:0,spd:0,grd:0};S.seen=0;S.hero=-1;S.own={};S.hclr={};S.best=[];sv();settings()}
 function back(){rc=0;if(SR=='pause')pause();else home()}
 function pause(){if(st=='play')st='pause';if(st!='pause')return;ui('<div class="pnl"><h1>Paused</h1><button class="big" onclick="resume()">Resume</button><br><button onclick="SR=\'pause\';settings()">Settings</button><button onclick="home()">Quit to menu</button></div>')}
 function resume(){hide();st='play'}
 addEventListener('keydown',e=>{if(e.key=='Escape'||e.key=='p'){if(st=='play')pause();else if(st=='pause')resume()}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+const PR=[200,400,700];let DB=null,UID=null;
+try{if(window.claude)(async()=>{DB=await claude.use('db');const u=await claude.use('user');if(u)UID=await u.id()})().catch(()=>{})}catch(e){}
+function hm(){HD=HD?0:1;menu()}
+function hero(k){if(k<5)S.hero=-1;else if(S.own[k])S.hero=k;else if(S.coins>=PR[k-5]){S.coins-=PR[k-5];S.own[k]=1;S.hero=k;sfx(600)}sv();menu()}
+function tot(){return S.best.reduce((a,b)=>a+(b||0),0)}
+function sub(){try{if(DB&&UID&&S.nick)DB.collection('lb').doc(UID).set({n:S.nick,tot:tot(),u:Date.now()}).catch(()=>{})}catch(e){}}
+function setNick(v){S.nick=v.replace(/[^\w ]/g,'').slice(0,14);sv()}
+async function lbd(){ui('<div class="pnl"><h1>Leaderboard</h1><div class="sr"><span>Your name</span><input type="text" maxlength="14" value="'+S.nick+'" placeholder="Enter name" oninput="setNick(this.value)"></div><div id="lbl" class="hp"></div><h3>Your best scores</h3><div class="hp" id="mine"></div><button onclick="sub();lbd()">Save &amp; refresh</button><button onclick="menu()">Back</button></div>');
+ $('mine').textContent=LV.map((l,i)=>l.n+': '+(S.best[i]||0)+(S.clr[4]?' | Hard: '+(S.best[i+5]||0):'')).join('  \u2022  ');
+ const el=$('lbl');if(!DB){el.textContent='Online ranking is not available in this view. Your scores are saved on this device.';return}
+ el.textContent='Loading...';
+ try{const sn=await Promise.race([DB.collection('lb').orderBy('tot','desc').limit(20).get(),new Promise((_,r)=>setTimeout(r,8000))]);el.textContent='';if(sn.empty){el.textContent='No scores yet. Be the first!';return}
+  const ol=document.createElement('ol');sn.docs.forEach(d=>{const x=d.data(),li=document.createElement('li');li.textContent=(x.n||'Player')+' - '+(x.tot||0);if(d.id===UID)li.style.fontWeight='900';ol.appendChild(li)});el.appendChild(ol)}
+ catch(e){el.textContent='Could not load the leaderboard. Try again later.'}}
 const TY=[{r:10,hp:10,s:55,dm:8,x:1},{r:8,hp:6,s:95,dm:6,x:1},{r:17,hp:45,s:36,dm:14,x:4}];
 const WP={bolt:['Bolt','Fires at the nearest enemy'],blade:['Spin Blades','Blades orbit around you'],nova:['Nova','Pulses damage all around you']};
 const PS={might:['Might','+15% damage'],haste:['Haste','+12% attack speed'],magnet:['Magnet','+40% pickup range'],swift:['Swift','+8% move speed'],vigor:['Vigor','+30 max HP and heal']};
 const UP={pow:['Power','+10% damage'],vit:['Vitality','+20 max HP'],spd:['Swiftness','+6% move speed'],grd:['Greed','+15% coins']};
-let S={coins:0,max:1,clr:{},up:{pow:0,vit:0,spd:0,grd:0}};
+let S={coins:0,max:1,clr:{},hclr:{},hero:-1,own:{},best:[],nick:'',up:{pow:0,vit:0,spd:0,grd:0}};
 try{Object.assign(S,JSON.parse(localStorage.getItem('sr1')||'{}'))}catch(e){}
 S.set=Object.assign({music:1,vol:.5,sfx:1,shake:1,vib:1},S.set);function sv(){try{localStorage.setItem('sr1',JSON.stringify(S))}catch(e){}}
 let ac;function sfx(f,t=.1,ty='triangle'){if(!S.set.sfx)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),v=ac.createGain();o.type=ty;o.frequency.value=f;v.gain.setValueAtTime(.12,ac.currentTime);v.gain.exponentialRampToValueAtTime(.001,ac.currentTime+t);o.connect(v);v.connect(ac.destination);o.start();o.stop(ac.currentTime+t)}catch(e){}}
@@ -93,22 +107,24 @@ const fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 function menu(){st='menu';
  let h=`<div class="pnl"><h1>Survivor Rush</h1><p>Drag to move (or WASD). You attack automatically.</p><div class="co">🪙 ${S.coins}</div><h3>Levels</h3><div class="lv">`;
  LV.forEach((l,i)=>{const ok=i<S.max;h+=`<button class="lc" ${ok?'':'disabled'} onclick="go(${i})">${i+1}. ${l.n}${S.clr[i]?' ✔':''}${ok?'':' 🔒'}<small>${LX[i].tw}<br>${CH[i].n}: ${CH[i].t}</small></button>`});
- h+='</div><h3>Permanent upgrades</h3>';
+ h+='</div>'+(S.clr[4]?'<button onclick="hm()">🔥 Hard mode: '+(HD?'ON':'OFF')+'<small>Tougher enemies and bosses, double coins</small></button>':'')+'<h3>Hero</h3><button class="lc" onclick="hero(-1)">'+(S.hero<5?'✔ ':'')+'Level hero (auto)</button>';
+ for(let k=5;k<8;k++){const c=CH[k];h+='<button class="lc" onclick="hero('+k+')">'+(S.hero==k?'✔ ':'')+c.n+(S.own[k]?'':' 🪙 '+PR[k-5])+'<small>'+c.t+'</small></button>'}
+ h+='<h3>Permanent upgrades</h3>';
  for(const k in UP){const n=S.up[k],c=30+n*30;h+=`<div class="sr"><span>${UP[k][0]} Lv${n}<small>${UP[k][1]}</small></span><button onclick="buy('${k}')" ${n>=8||S.coins<c?'disabled':''}>${n>=8?'MAX':'🪙 '+c}</button></div>`}
  ui(h+'<button onclick="home()">\u2190 Home</button></div>')}
 function buy(k){const c=30+S.up[k]*30;if(S.coins>=c&&S.up[k]<8){S.coins-=c;S.up[k]++;sv();sfx(600);menu()}}
-let P,E,G,BU,EB,PA,NV,HZ=[],hzt=2,BP=[],bt=0,bn=0,hn=0,hc=0,MS=null,t,kills,L,st='menu',boss,sh=0,sp=0,OPT=[],jt=null;
+let P,E,G,BU,EB,PA,NV,HZ=[],hzt=2,BP=[],bt=0,bn=0,hn=0,hc=0,MS=null,HD=0,HI=0,t,kills,L,st='menu',boss,sh=0,sp=0,OPT=[],jt=null;
 const keys={};addEventListener('keydown',e=>keys[e.key.toLowerCase()]=1);addEventListener('keyup',e=>delete keys[e.key.toLowerCase()]);
 cv.addEventListener('pointerdown',e=>{if(st=='play'&&e.clientX>W-56&&e.clientY<52){pause();return}jt={sx:e.clientX,sy:e.clientY,x:e.clientX,y:e.clientY,id:e.pointerId}});
 cv.addEventListener('pointermove',e=>{if(jt&&e.pointerId===jt.id){jt.x=e.clientX;jt.y=e.clientY}});
 addEventListener('pointerup',()=>jt=null);addEventListener('pointercancel',()=>jt=null);
-function stats(){const p=P.ps,u=S.up;P.mhp=100+u.vit*20+(p.vigor||0)*30;P.spd=150*(1+.06*u.spd+.08*(p.swift||0));P.dm=(1+.1*u.pow)*(1+.15*(p.might||0));P.rt=1+.12*(p.haste||0);P.mg=70*(1+.4*(p.magnet||0));if(L==1)P.mg*=1.4;if(L==2){P.dm*=1.3;P.mhp+=30}if(L==3)P.rt*=1.25;if(L==4)P.spd*=1.2}
-function go(i){L=i;P={x:0,y:0,hp:100,xp:0,lv:1,need:8,w:{bolt:1},ps:{},inv:0,cd:{bolt:0,nova:1},ang:0};stats();P.hp=P.mhp;
- E=[];G=[];BU=[];EB=[];PA=[];NV=[];HZ=[];hzt=2;BP=[];bt=0;bn=0;hn=0;hc=0;MS=null;t=0;kills=0;boss=null;sp=0;sh=0;hide();st='play'}
+function stats(){const p=P.ps,u=S.up;P.mhp=100+u.vit*20+(p.vigor||0)*30;P.spd=150*(1+.06*u.spd+.08*(p.swift||0));P.dm=(1+.1*u.pow)*(1+.15*(p.might||0));P.rt=1+.12*(p.haste||0);P.mg=70*(1+.4*(p.magnet||0));const c=CH[HI];P.mg*=c.mg||1;P.dm*=c.dm||1;P.mhp+=c.hp||0;P.rt*=c.rt||1;P.spd*=c.sp||1}
+function go(i){L=i;HI=S.hero>=5&&S.own[S.hero]?S.hero:i;P={x:0,y:0,hp:100,xp:0,lv:1,need:8,w:{bolt:1},ps:{},inv:0,cd:{bolt:0,nova:1},ang:0};stats();P.hp=P.mhp;
+ E=[];G=[];BU=[];EB=[];PA=[];NV=[];HZ=[];hzt=2;BP=[];bt=0;bn=0;hn=0;hc=0;MS=HD?{t:'HARD MODE',c:'#ff5252',l:2.4}:null;t=0;kills=0;boss=null;sp=0;sh=0;hide();st='play'}
 function spawn(){const lv=LV[L],a=Math.random()*6.283,d=Math.max(W,H)/Z*.6+40,r=Math.random();
- const ty=(r<.1+L*.03&&t>25)?2:r<.45?1:0,T=TY[ty],k=1+L*.5+t/110;
- E.push({x:P.x+Math.cos(a)*d,y:P.y+Math.sin(a)*d,r:T.r,hp:T.hp*k,mh:T.hp*k,s:T.s*(1+L*.04),dm:T.dm+L*2,c:lv.en[ty],f:0,bh:0,sl:0,ty,k:LX[L].k[ty]})}
-function spawnBoss(){const lv=LV[L];boss={x:P.x+Math.min(W,H)/Z*.7,y:P.y,r:40,hp:lv.bh,mh:lv.bh,s:48+L*7,dm:18,c:lv.bo,f:0,bh:0,ty:9,cd:2,sm:5,ph:1,tp:4,sl:0,k:L==0?'d':''};E.push(boss);msg('BOSS: '+BN[L],'#ff5252');bt=0;sfx(80,.6,'sawtooth');sh=14}
+ const ty=(r<.1+L*.03&&t>25)?2:r<.45?1:0,T=TY[ty],k=(1+L*.5+t/110)*(HD?1.6:1);
+ E.push({x:P.x+Math.cos(a)*d,y:P.y+Math.sin(a)*d,r:T.r,hp:T.hp*k,mh:T.hp*k,s:T.s*(1+L*.04),dm:(T.dm+L*2)*(HD?1.3:1),c:lv.en[ty],f:0,bh:0,sl:0,ty,k:LX[L].k[ty]})}
+function spawnBoss(){const lv=LV[L];boss={x:P.x+Math.min(W,H)/Z*.7,y:P.y,r:40,hp:lv.bh*(HD?1.8:1),mh:lv.bh*(HD?1.8:1),s:48+L*7,dm:18,c:lv.bo,f:0,bh:0,ty:9,cd:2,sm:5,ph:1,tp:4,sl:0,k:L==0?'d':''};E.push(boss);msg('BOSS: '+BN[L],'#ff5252');bt=0;sfx(80,.6,'sawtooth');sh=14}
 function near(){let b=null,bd=450*450;for(const e of E){const d=(e.x-P.x)**2+(e.y-P.y)**2;if(d<bd){bd=d;b=e}}return b}
 function hurt(d){if(P.inv>0)return;P.hp-=d;P.inv=.45;sh=8;if(S.set.vib&&navigator.vibrate)navigator.vibrate(30);sfx(140,.12,'square');if(P.hp<=0)fin(false)}
 function die(e){kills++;for(let i=0;i<(e.ty==9?40:6);i++)PA.push({x:e.x,y:e.y,vx:(Math.random()-.5)*260,vy:(Math.random()-.5)*260,l:.5,c:e.c});
@@ -118,7 +134,7 @@ function upd(dt){const lv=LV[L];t+=dt;
  if(jt){const ax=jt.x-jt.sx,ay=jt.y-jt.sy,m=Math.hypot(ax,ay);if(m>6){const f=Math.min(1,m/50);dx=ax/m*f;dy=ay/m*f}}
  const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m}
  const kk=L==3?2.2:30;P.vx=(P.vx||0)+(dx*P.spd-(P.vx||0))*Math.min(1,kk*dt);P.vy=(P.vy||0)+(dy*P.spd-(P.vy||0))*Math.min(1,kk*dt);P.x+=P.vx*dt;P.y+=P.vy*dt;P.inv-=dt;sh*=S.set.shake?.88:0;
- sp-=dt;if(sp<=0){sp=Math.max(.14,.75-t/160-L*.04)*(boss?2:1);const n=1+(t>45)+(L>1)+(t>90);for(let i=0;i<n&&E.length<230;i++)spawn()}
+ sp-=dt;if(sp<=0){sp=Math.max(.14,.75-t/160-L*.04)*(boss?2:1)*(HD?.8:1);const n=1+(t>45)+(L>1)+(t>90);for(let i=0;i<n&&E.length<230;i++)spawn()}
  if(!boss&&t>=lv.dur)spawnBoss();
  if(LX[L].hz){hzt-=dt;if(hzt<=0){const lava=L==2;hzt=LX[L].hz/(boss&&lava?2:1);const a=Math.random()*6.283,r=Math.random()*200;HZ.push({x:P.x+Math.cos(a)*r,y:P.y+Math.sin(a)*r,r:lava?65:130,l:lava?1.3:4,m:lava?1.3:4})}}
  for(const z of HZ){z.l-=dt;const d=Math.hypot(P.x-z.x,P.y-z.y)||1;if(L==2){if(z.l<=0&&d<z.r){hurt(16);z.r=0}}else if(d<z.r){P.x+=(z.x-P.x)/d*85*dt;P.y+=(z.y-P.y)/d*85*dt;if(d<26)hurt(8)}}
@@ -129,7 +145,7 @@ function upd(dt){const lv=LV[L];t+=dt;
  BP=BP.filter(b=>b.l>0);
  const w=P.w;
  if(w.bolt){P.cd.bolt-=dt*P.rt;if(P.cd.bolt<=0){const tg=near();if(tg){const l=w.bolt;P.cd.bolt=Math.max(.2,.7-l*.07);const n=Math.max(1+(l>=3)+(l>=5),boss?5:t>=lv.dur-30?3:1),tl=nearN(n);
-  for(let i=0;i<n;i++){const q=tl[i%tl.length],aa=Math.atan2(q.y-P.y,q.x-P.x)+(i>=tl.length?(i%2?.07:-.07):0);BU.push({x:P.x,y:P.y,vx:Math.cos(aa)*430,vy:Math.sin(aa)*430,d:(8+l*3.5)*P.dm,l:1.4,p:(l>=4?3:2)+(L==1?2:0),r:L==2?13:9,sl:L==3,hm:L==4,h:new Set()})}}}}
+  for(let i=0;i<n;i++){const q=tl[i%tl.length],aa=Math.atan2(q.y-P.y,q.x-P.x)+(i>=tl.length?(i%2?.07:-.07):0);BU.push({x:P.x,y:P.y,vx:Math.cos(aa)*430,vy:Math.sin(aa)*430,d:(8+l*3.5)*P.dm,l:1.4,p:(l>=4?3:2)+(CH[HI].pr||0),r:CH[HI].br||9,sl:!!CH[HI].sl,hm:!!CH[HI].hm,h:new Set()})}}}}
  const bp=[];if(w.blade){const l=w.blade,n=Math.min(7,1+l);P.ang+=dt*3.2*P.rt;for(let i=0;i<n;i++){const a=P.ang+i*6.283/n;bp.push({x:P.x+Math.cos(a)*(55+l*4),y:P.y+Math.sin(a)*(55+l*4)})}}
  if(w.nova){P.cd.nova-=dt*P.rt;if(P.cd.nova<=0){const l=w.nova,R=80+l*18;P.cd.nova=Math.max(1,3-l*.35);NV.push({x:P.x,y:P.y,R,l:.3});sfx(160,.2);
   for(const e of E)if((e.x-P.x)**2+(e.y-P.y)**2<(R+e.r)**2){e.hp-=(14+l*6)*P.dm;e.f=.08}}}
@@ -158,9 +174,9 @@ function chk(){if(P.xp<P.need)return;P.xp-=P.need;P.lv++;P.need=4+P.lv*4;sfx(880
  ui(`<div class="pnl"><h1>Level up!</h1><p>Choose an upgrade</p>${OPT.map((x,i)=>`<button class="cd" onclick="pick(${i})">${x.n}<small>${x.d}</small></button>`).join('')}</div>`)}
 function pick(i){const o=OPT[i];if(o.t=='w')P.w[o.k]=(P.w[o.k]||0)+1;else if(o.t=='p')P.ps[o.k]=(P.ps[o.k]||0)+1;else P.hp=Math.min(P.mhp,P.hp+P.mhp*.4);
  stats();if(o.k=='vigor')P.hp=Math.min(P.mhp,P.hp+30);hide();st='play';chk()}
-function fin(win){if(st=='end')return;st='end';const g=Math.floor(kills*.35*(1+.15*S.up.grd))+(win?30+L*20:0);S.coins+=g;
- if(win){S.clr[L]=1;S.max=Math.max(S.max,Math.min(5,L+2))}sv();sfx(win?1000:100,.6);
- ui(`<div class="pnl"><h1>${win?'Level cleared!':'You fell'}</h1><p>Kills ${kills} · Time ${fmt(t)}</p><div class="co">+🪙 ${g}</div>${win&&L<4?`<button onclick="go(${L+1})">Next level</button>`:''}${win&&L==4?'<p>You beat all 5 levels!</p>':''}<button onclick="go(${L})">${win?'Replay':'Retry'}</button><button onclick="menu()">Menu</button></div>`)}
+function fin(win){if(st=='end')return;st='end';const g=Math.floor((kills*.35*(1+.15*S.up.grd)+(win?30+L*20:0))*(HD?2:1)),sc=kills*10+(win?500*(L+1)*(HD?2:1):0),bi=L+(HD?5:0),nb=sc>(S.best[bi]||0);S.coins+=g;if(nb){S.best[bi]=sc;sub()}
+ if(win){S.clr[L]=1;if(HD)S.hclr[L]=1;S.max=Math.max(S.max,Math.min(5,L+2))}sv();sfx(win?1000:100,.6);
+ ui(`<div class="pnl"><h1>${win?'Level cleared!':'You fell'}</h1><p>Kills ${kills} · Time ${fmt(t)}${HD?' - HARD':''}</p><p>Score <b>${sc}</b>${nb?' - New best!':''}</p><div class="co">+🪙 ${g}</div>${win&&L<4?`<button onclick="go(${L+1})">Next level</button>`:''}${win&&L==4?'<p>You beat all 5 levels!</p>':''}<button onclick="go(${L})">${win?'Replay':'Retry'}</button><button onclick="lbd()">Leaderboard</button><button onclick="menu()">Menu</button></div>`)}
 function draw(){const lv=LV[L],ox=W/2-P.x*Z+(Math.random()-.5)*sh,oy=H/2-P.y*Z+(Math.random()-.5)*sh;
  cx.fillStyle=lv.bg;cx.fillRect(0,0,W,H);cx.strokeStyle=lv.gr;cx.lineWidth=1;cx.beginPath();
  const gz=70*Z;for(let x=ox%gz;x<W;x+=gz){cx.moveTo(x,0);cx.lineTo(x,H)}for(let y=oy%gz;y<H;y+=gz){cx.moveTo(0,y);cx.lineTo(W,y)}cx.stroke();
@@ -173,10 +189,10 @@ function draw(){const lv=LV[L],ox=W/2-P.x*Z+(Math.random()-.5)*sh,oy=H/2-P.y*Z+(
   const a=Math.atan2(P.y-e.y,P.x-e.x);cx.fillStyle='#000a';cx.beginPath();cx.arc(e.x+Math.cos(a)*e.r*.35,e.y+Math.sin(a)*e.r*.35,e.r*.33,0,7);cx.fill();
   if(e.ty==9){cx.strokeStyle=e.ph==2?'#ff2e2e':'#fff';cx.lineWidth=4;cx.beginPath();cx.arc(e.x,e.y,e.r+5,0,7);cx.stroke()}}
  cx.fillStyle='#ff5252';for(const b of EB){cx.beginPath();cx.arc(b.x,b.y,6,0,7);cx.fill()}
- cx.fillStyle=L==2?'#ffb347':L==3?'#bdf4ff':'#fff';for(const b of BU){cx.beginPath();cx.arc(b.x,b.y,b.r,0,7);cx.fill()}
+ cx.fillStyle=CH[HI].bc||'#fff';for(const b of BU){cx.beginPath();cx.arc(b.x,b.y,b.r,0,7);cx.fill()}
  if(P.w.blade){const l=P.w.blade,n=Math.min(7,1+l);cx.fillStyle='#ffd54f';for(let i=0;i<n;i++){const a=P.ang+i*6.283/n;cx.beginPath();cx.arc(P.x+Math.cos(a)*(55+l*4),P.y+Math.sin(a)*(55+l*4),9,0,7);cx.fill()}}
  for(const p of PA){cx.globalAlpha=Math.max(0,p.l*2);cx.fillStyle=p.c;cx.fillRect(p.x-2,p.y-2,4,4)}cx.globalAlpha=1;
- cx.globalAlpha=P.inv>0&&Math.floor(t*20)%2?.4:1;cx.fillStyle=CH[L].c;shp(P.x,P.y,19,CH[L].sd,CH[L].r);cx.fillStyle='#fff';shp(P.x,P.y,8,CH[L].sd,CH[L].r);cx.globalAlpha=1;
+ cx.globalAlpha=P.inv>0&&Math.floor(t*20)%2?.4:1;cx.fillStyle=CH[HI].c;shp(P.x,P.y,19,CH[HI].sd,CH[HI].r);cx.fillStyle='#fff';shp(P.x,P.y,8,CH[HI].sd,CH[HI].r);cx.globalAlpha=1;
  cx.restore();
  if(L==1){const g=cx.createRadialGradient(W/2,H/2,170*Z,W/2,H/2,330*Z);g.addColorStop(0,'rgba(5,6,25,0)');g.addColorStop(1,'rgba(5,6,25,.94)');cx.fillStyle=g;cx.fillRect(0,0,W,H)}
  cx.save();cx.scale(hs,hs);const w_=W,h_=H;{const W=w_/hs,H=h_/hs;const T=46;cx.fillStyle='#0008';cx.fillRect(14,T,140,12);cx.fillStyle='#ff4f7b';cx.fillRect(14,T,140*Math.max(0,P.hp/P.mhp),12);
