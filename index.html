@@ -71,7 +71,7 @@ function splash(){st='menu';ui('<div class="pnl" onclick="mus(1);home()" style="
 function home(){st='menu';ui('<div class="pnl"><div class="lg">\u2694\ufe0f</div><h1 class="tt">SURVIVOR RUSH</h1><p>Survive the horde. Defeat 5 bosses.</p><button class="big" onclick="menu()">\u25b6 PLAY</button><br><button onclick="help()">How to play</button><button onclick="lbd()">Leaderboard</button><button onclick="SR=\'home\';settings()">Settings</button><small>v1.0 \u00b7 Progress saves on this device</small></div>')}
 function help(){ui('<div class="pnl hp"><h1>How to play</h1><ul><li><b>Goal:</b> survive each level, then defeat its boss. Clear all 5 levels.</li><li><b>Move:</b> drag anywhere on the screen (phone/tablet) or use WASD / arrow keys. You shoot automatically.</li><li><b>Level up:</b> collect cyan gems, then pick 1 of 3 upgrades. Weapons and perks stack into your build.</li><li><b>Boss time:</b> in the last 30s before the boss you get 3 guns. When the boss arrives you get 5.</li><li><b>Boss Blast \u26a1</b> (levels 2-5): appears during boss fights. Grab it to take 50% off the boss health.</li><li><b>Survival Bonus +:</b> when you are low and swarmed during a boss fight, a green bonus appears: +50% HP.</li><li><b>Coins:</b> earned every run. Spend them on permanent upgrades in the Play menu.</li><li><b>Each level is different:</b> darkness, lava, ice and gravity rifts, each with its own enemies, boss and hero.</li><li><b>Heroes and Hard mode:</b> buy extra heroes with coins. Beat level 5 to unlock Hard mode: tougher enemies and bosses, double coins.</li><li><b>Leaderboard:</b> set your name and your best scores are ranked online when available.</li><li><b>Pause:</b> tap the pause button or press P / Esc.</li></ul><button onclick="home()">Back</button></div>')}
 function settings(){const r=(k,n)=>'<div class="sr"><span>'+n+'</span><button onclick="tg(\''+k+'\')">'+(S.set[k]?'ON':'OFF')+'</button></div>';
- ui('<div class="pnl"><h1>Settings</h1>'+r('music','Background music')+'<div class="sr"><span>Music volume</span><input type="range" min="0" max="100" value="'+S.set.vol*100+'" oninput="S.set.vol=this.value/100;sv()"></div>'+r('sfx','Sound effects')+r('shake','Screen shake')+r('vib','Vibration')+'<div class="sr"><span>Reset progress</span><button id="rst" onclick="rst()">Reset</button></div><button onclick="back()">Back</button></div>')}
+ ui('<div class="pnl"><h1>Settings</h1>'+r('music','Background music')+'<div class="sr"><span>Music volume</span><input type="range" min="0" max="100" value="'+S.set.vol*100+'" oninput="S.set.vol=this.value/100;sv()"></div>'+'<div class="sr"><span>Move speed <b id="sn">'+(S.set.sens||1).toFixed(1)+'x</b></span><input type="range" min="50" max="300" value="'+(S.set.sens||1)*100+'" oninput="sens(this.value)"></div>'+r('sfx','Sound effects')+r('shake','Screen shake')+r('vib','Vibration')+'<div class="sr"><span>Reset progress</span><button id="rst" onclick="rst()">Reset</button></div><button onclick="back()">Back</button></div>')}
 function tg(k){S.set[k]=S.set[k]?0:1;sv();if(k=='music')mus(1);settings()}
 function rst(){if(!rc){rc=1;$('rst').textContent='Tap to confirm';return}rc=0;S.coins=0;S.max=1;S.clr={};S.up={pow:0,vit:0,spd:0,grd:0};S.seen=0;S.hero=-1;S.own={};S.hclr={};S.best=[];sv();settings()}
 function back(){rc=0;if(SR=='pause')pause();else home()}
@@ -79,7 +79,7 @@ function pause(){if(st=='play')st='pause';if(st!='pause')return;ui('<div class="
 function resume(){hide();st='play'}
 addEventListener('keydown',e=>{if(e.key=='Escape'||e.key=='p'){if(st=='play')pause();else if(st=='pause')resume()}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
-const PR=[200,400,700];let DB=null,UID=null;
+const PR=[200,400,700];function sens(v){S.set.sens=v/100;sv();if(P)stats();$('sn').textContent=(v/100).toFixed(1)+'x'+(v>=280?' EXTRA FAST':'')}let DB=null,UID=null;
 try{if(window.claude)(async()=>{DB=await claude.use('db');const u=await claude.use('user');if(u)UID=await u.id()})().catch(()=>{})}catch(e){}
 function hm(){HD=HD?0:1;menu()}
 function hero(k){if(k<5)S.hero=-1;else if(S.own[k])S.hero=k;else if(S.coins>=PR[k-5]){S.coins-=PR[k-5];S.own[k]=1;S.hero=k;sfx(600)}sv();menu()}
@@ -99,7 +99,7 @@ const PS={might:['Might','+15% damage'],haste:['Haste','+12% attack speed'],magn
 const UP={pow:['Power','+10% damage'],vit:['Vitality','+20 max HP'],spd:['Swiftness','+6% move speed'],grd:['Greed','+15% coins']};
 let S={coins:0,max:1,clr:{},hclr:{},hero:-1,own:{},best:[],nick:'',up:{pow:0,vit:0,spd:0,grd:0}};
 try{Object.assign(S,JSON.parse(localStorage.getItem('sr1')||'{}'))}catch(e){}
-S.set=Object.assign({music:1,vol:.5,sfx:1,shake:1,vib:1},S.set);function sv(){try{localStorage.setItem('sr1',JSON.stringify(S))}catch(e){}}
+S.set=Object.assign({music:1,vol:.5,sfx:1,shake:1,vib:1,sens:1},S.set);function sv(){try{localStorage.setItem('sr1',JSON.stringify(S))}catch(e){}}
 let ac;function sfx(f,t=.1,ty='triangle'){if(!S.set.sfx)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),v=ac.createGain();o.type=ty;o.frequency.value=f;v.gain.setValueAtTime(.12,ac.currentTime);v.gain.exponentialRampToValueAtTime(.001,ac.currentTime+t);o.connect(v);v.connect(ac.destination);o.start();o.stop(ac.currentTime+t)}catch(e){}}
 function ui(h){const u=$('ui');u.innerHTML=h;u.style.display='flex'}
 function hide(){$('ui').style.display='none'}
@@ -118,7 +118,7 @@ const keys={};addEventListener('keydown',e=>keys[e.key.toLowerCase()]=1);addEven
 cv.addEventListener('pointerdown',e=>{if(st=='play'&&e.clientX>W-56&&e.clientY<52){pause();return}jt={sx:e.clientX,sy:e.clientY,x:e.clientX,y:e.clientY,id:e.pointerId}});
 cv.addEventListener('pointermove',e=>{if(jt&&e.pointerId===jt.id){jt.x=e.clientX;jt.y=e.clientY}});
 addEventListener('pointerup',()=>jt=null);addEventListener('pointercancel',()=>jt=null);
-function stats(){const p=P.ps,u=S.up;P.mhp=100+u.vit*20+(p.vigor||0)*30;P.spd=150*(1+.06*u.spd+.08*(p.swift||0));P.dm=(1+.1*u.pow)*(1+.15*(p.might||0));P.rt=1+.12*(p.haste||0);P.mg=70*(1+.4*(p.magnet||0));const c=CH[HI];P.mg*=c.mg||1;P.dm*=c.dm||1;P.mhp+=c.hp||0;P.rt*=c.rt||1;P.spd*=c.sp||1}
+function stats(){const p=P.ps,u=S.up;P.mhp=100+u.vit*20+(p.vigor||0)*30;P.spd=150*(1+.06*u.spd+.08*(p.swift||0));P.dm=(1+.1*u.pow)*(1+.15*(p.might||0));P.rt=1+.12*(p.haste||0);P.mg=70*(1+.4*(p.magnet||0));const c=CH[HI];P.mg*=c.mg||1;P.dm*=c.dm||1;P.mhp+=c.hp||0;P.rt*=c.rt||1;P.spd*=c.sp||1;P.spd*=S.set.sens||1}
 function go(i){L=i;HI=S.hero>=5&&S.own[S.hero]?S.hero:i;P={x:0,y:0,hp:100,xp:0,lv:1,need:8,w:{bolt:1},ps:{},inv:0,cd:{bolt:0,nova:1},ang:0};stats();P.hp=P.mhp;
  E=[];G=[];BU=[];EB=[];PA=[];NV=[];HZ=[];hzt=2;BP=[];bt=0;bn=0;hn=0;hc=0;MS=HD?{t:'HARD MODE',c:'#ff5252',l:2.4}:null;t=0;kills=0;boss=null;sp=0;sh=0;hide();st='play'}
 function spawn(){const lv=LV[L],a=Math.random()*6.283,d=Math.max(W,H)/Z*.6+40,r=Math.random();
